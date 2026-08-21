@@ -29,7 +29,7 @@
 
 <div align="center">
 
-https://github.com/user-attachments/assets/demo-video.mp4
+https://github.com/yuluYL/ai-video-synthesizer/releases/download/v1.0.0/demo.mp4
 
 *⬆ 从文案输入到成品导出的完整演示*
 
