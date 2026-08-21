@@ -430,10 +430,7 @@ def _render_title(img, shot):
     title = shot.get("caption_title") or shot.get("text") or "AI 视频"
     font_big = _font(int(H * 0.065), bold=True)
     font_sub = _font(int(H * 0.035))
-    # 上划线装饰（跟随画幅比例、随标题居中）
-    lw = int(W * 0.05)
     _draw_centered_text(d, title, font_big, int(H * 0.5), fill=TEXT)
-    d.rectangle([W // 2 - lw, int(H * 0.47), W // 2 + lw, int(H * 0.47) + 8], fill=PRIMARY_LIGHT)
     sub = shot.get("text", "")
     if sub and sub != title:
         _draw_centered_text(d, _truncate(sub, 30), font_sub, int(H * 0.66), fill=MUTED)
