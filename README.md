@@ -28,9 +28,11 @@
 ## 📸 效果预览
 
 <div align="center">
-  <video src="assets/demo.mp4" controls width="600"></video>
-  <br>
-  <em>⬆ 从文案输入到成品导出的完整演示</em>
+
+[![Demo Video](assets/demo_cover.jpg)](https://github.com/yuluYL/ai-video-synthesizer/releases/download/v1.0.0/demo.mp4)
+
+*⬆ 点击图片播放演示视频（从文案输入到成品导出）*
+
 </div>
 
 ## 🚀 快速开始

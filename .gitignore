@@ -9,8 +9,6 @@ venv/
 env/
 *.mp3
 *.wav
-*.png
-*.jpg
 .DS_Store
 Thumbs.db
 .zcode/
@@ -20,3 +18,9 @@ tests/
 # 视频文件（assets/demo.mp4 例外）
 *.mp4
 !assets/*.mp4
+
+# 图片文件（assets/ 例外）
+*.png
+*.jpg
+!assets/*.png
+!assets/*.jpg
