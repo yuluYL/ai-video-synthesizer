@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 视频合成</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- 顶部 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">▶</div>
+      <span class="brand-name">AI 视频合成</span>
+    </div>
+    <div class="top-actions">
+      <span id="ffmpegState" class="state-chip hidden"></span>
+    </div>
+  </header>
+
+  <!-- 步骤条 -->
+  <nav class="stepper" id="stepper">
+    <div class="step active" data-step="1"><span class="idx">01</span> 输入与润色 <span class="mark"></span></div>
+    <div class="step" data-step="2"><span class="idx">02</span> 分镜脚本 <span class="mark"></span></div>
+    <div class="step" data-step="3"><span class="idx">03</span> 配音设置 <span class="mark"></span></div>
+    <div class="step" data-step="4"><span class="idx">04</span> 合成与导出 <span class="mark"></span></div>
+  </nav>
+
+  <main class="container">
+    <!-- ================= 第 1 步 ================= -->
+    <section class="panel" id="step1">
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-head"><h3>原始项目介绍</h3>
+            <span class="mono" id="wordCount">0 / 2000</span></div>
+          <textarea id="txtInput" placeholder="把 AI 小软件的项目介绍粘贴到这里…" maxlength="2000"></textarea>
+          <div class="btn-row">
+            <button class="btn primary" id="btnPolish">✨ AI 润色文案</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>项目截图（可多张）</h3></div>
+          <div class="dropzone" id="dropzone">
+            <div class="dz-icon">📁</div>
+            <p>拖拽截图到此处，或点击选择</p>
+            <input type="file" id="fileInput" accept="image/*" multiple hidden />
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+          <p class="hint mono">建议 2~5 张；不足时系统会用镜头模板自动丰富画面</p>
+        </div>
+      </div>
+
+      <!-- 润色结果 -->
+      <div class="card hidden" id="polishCard">
+        <div class="card-head">
+          <h3>AI 润色 · 抖音口播文案</h3>
+          <span class="badge">✨ 已润色</span>
+        </div>
+        <textarea id="polishResult" maxlength="2000" placeholder="润色结果将显示在这里…"></textarea>
+        <p class="hint mono">满意就点「替换到输入框」把结果写回上方输入框，再点下一步生成分镜；不满意可重新润色或放弃。</p>
+        <div class="btn-row">
+          <button class="btn primary" id="btnReplace">✅ 替换到输入框</button>
+          <button class="btn ghost" id="btnRepolish">↺ 重新润色</button>
+          <button class="btn ghost" id="btnDiscard">✕ 放弃</button>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn ghost" disabled>← 上一步</button>
+        <button class="btn primary" id="go2">下一步 →</button>
+      </div>
+    </section>
+
+    <!-- ================= 第 2 步 ================= -->
+    <section class="panel hidden" id="step2">
+      <div class="card">
+        <div class="card-head">
+          <h3>分镜脚本（AI 自动切分，可编辑）</h3>
+          <span class="mono" id="shotSummary"></span>
+        </div>
+        <div id="shotList"></div>
+        <div class="nav-row">
+          <button class="btn ghost" id="back1">← 上一步</button>
+          <button class="btn primary" id="go3">下一步 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 第 3 步 ================= -->
+    <section class="panel hidden" id="step3">
+      <div class="card">
+        <div class="card-head"><h3>旁白配音设置</h3></div>
+        <div class="voice-grid">
+          <div class="voice-card selected" data-voice="zh-CN-XiaoxiaoNeural">晓晓 <small>温柔女声</small></div>
+          <div class="voice-card" data-voice="zh-CN-YunxiNeural">云希 <small>清澈男声</small></div>
+          <div class="voice-card" data-voice="zh-CN-YunyangNeural">云扬 <small>磁性男声</small></div>
+          <div class="voice-card" data-voice="zh-CN-XiaoyiNeural">晓伊 <small>自然女声</small></div>
+        </div>
+        <div class="slider-row">
+          <label>语速 <span class="mono" id="rateVal">+0%</span></label>
+          <input type="range" id="rate" min="-30" max="30" value="0" />
+          <label>音量 <span class="mono" id="volVal">+0%</span></label>
+          <input type="range" id="vol" min="-10" max="10" value="0" />
+        </div>
+        <p class="hint mono" id="ttsNote"></p>
+        <div class="btn-row">
+          <button class="btn ghost" id="btnPreviewVoice">🔊 试听音色</button>
+          <button class="btn primary" id="btnTTS">🎤 生成配音</button>
+          <audio id="ttsPlayer" controls class="audioplayer hidden"></audio>
+        </div>
+        <div class="nav-row">
+          <button class="btn ghost" id="back2">← 上一步</button>
+          <button class="btn primary" id="go4">下一步 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 第 4 步 ================= -->
+    <section class="panel hidden" id="step4">
+      <div class="section-grid render-grid">
+        <div class="card">
+          <div class="card-head"><h3>视频合成</h3></div>
+          <div class="slider-row">
+            <label>画幅</label>
+            <select id="ratio" class="select">
+              <option value="16:9">16:9 横屏</option>
+              <option value="9:16">9:16 竖版</option>
+            </select>
+          </div>
+          <div id="validateResult" class="validate-result hidden"></div>
+          <div class="progress-wrap hidden" id="progressWrap">
+            <div class="progress"><div class="bar" id="progBar"></div></div>
+            <p class="mono" id="progText"></p>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="btnRender">🎬 开始合成</button>
+          </div>
+          <div id="logBox" class="log mono"></div>
+          <div class="btn-row hidden" id="resultRow">
+            <a class="btn primary" id="dlLink" download>⤓ 下载 MP4</a>
+            <button class="btn ghost" id="btnReplay">▶ 预览</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>视频预览</h3></div>
+          <div class="preview-block" id="previewBlock">
+            <div class="play-badge" id="playBadge">▶</div>
+            <span class="mono timecode">0:12 / 1:34</span>
+          </div>
+          <video id="videoPlayer" class="video hidden" controls></video>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn ghost" id="back3">← 上一步</button>
+        <button class="btn ghost" id="btnRestart">重新开始</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hint mono center">自动生成旁白配音 · 字幕 · 动态运镜 · 无需任何素材</footer>
+
+  <!-- 全局 loading 遮罩 -->
+  <div id="loadingMask" class="loading-mask hidden">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <p id="loadingText">处理中…</p>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
