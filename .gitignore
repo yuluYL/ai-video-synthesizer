@@ -7,7 +7,6 @@ node_modules/
 .venv/
 venv/
 env/
-*.mp4
 *.mp3
 *.wav
 *.png
@@ -17,3 +16,7 @@ Thumbs.db
 .zcode/
 start.bat
 tests/
+
+# 视频文件（assets/demo.mp4 例外）
+*.mp4
+!assets/*.mp4
